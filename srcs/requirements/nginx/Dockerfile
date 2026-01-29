@@ -1,25 +1,29 @@
 # Penultimate version of Alpine
 FROM alpine:3.22
 
-# Installer NGINX
+# Installer NGINX   | &&   PTETR OPENSSL EN PLUSTARD
 RUN apk add --no-cache nginx
+
+# Install / set the application dependencies
+COPY /conf/nginx.conf /etc/nginx/nginx.conf
 
 # Copier les fichiers de l'application
 WORKDIR /app
 COPY . /app
 
 # Set port as exposed
-EXPOSE 80
+EXPOSE 443
 
-# Créer le dossier pour les logs et pid de nginx
-RUN mkdir -p /var/cache/nginx /var/run
+# Créer le dossier pour les logs et pid de nginx et pour les certification
+# jsp si besoin des 2 premier dossiers
+RUN mkdir -p /var/cache/nginx /var/run  /etc/nginx/ssl
 
 # LAUNCH NGINX ON FOURGROUND
 CMD ["nginx", "-g", "daemon off;"]
 
 
 
-# # NOT TO DO SINCE WE TAKE AN ALREADY EXISTING NGINX
+# # NOT TO DO SINCE TAKING AN ALREADY EXISTING NGINX
 # FROM nginx:alpine3.22
 
 # # set working directory
@@ -40,11 +44,3 @@ CMD ["nginx", "-g", "daemon off;"]
 
 # # LAUNCH NGINX ON FOURGROUND
 # CMD ["nginx", "-g", "daemon off;"]
-
-
-
-
-# for DB or Wordpress
-# # Setup an app user so the container doesn't run as the root user
-# RUN useradd app
-# USER app
