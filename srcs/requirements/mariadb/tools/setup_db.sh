@@ -2,6 +2,18 @@
 # stops if theres an error
 set -e
 
+# if [ -z "${SSL_CRT:-}" ] && [ -n "${MYSQL_PASSWORD_FILE:-}" ]; then
+#   [ -f "$MYSQL_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_PASSWORD_FILE"; exit 1; }
+#   MYSQL_PASSWORD="$(tr -d '\r\n' < "$MYSQL_PASSWORD_FILE")"
+#   export MYSQL_PASSWORD
+# fi
+
+# if [ -z "${MYSQL_ROOT_PASSWORD:-}" ] && [ -n "${MYSQL_ROOT_PASSWORD_FILE:-}" ]; then
+#   [ -f "$MYSQL_ROOT_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_ROOT_PASSWORD_FILE"; exit 1; }
+#   MYSQL_ROOT_PASSWORD="$(tr -d '\r\n' < "$MYSQL_ROOT_PASSWORD_FILE")"
+#   export MYSQL_ROOT_PASSWORD
+# fi
+
 NC='\033[0m'
 BLUE='\033[0;34m'
 GREEN='\033[0;32m'

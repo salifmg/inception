@@ -12,4 +12,4 @@ COPY /tools/sql.sh ./
 
 RUN  chmod +x ./sql.sh
 
-CMD ["./sql.sh"]
+CMD ["./setup_db.sh"]
