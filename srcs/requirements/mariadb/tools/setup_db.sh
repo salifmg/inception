@@ -1,26 +1,31 @@
 #!/bin/bash
-# stops if theres an error
 set -e
-
-# if [ -z "${SSL_CRT:-}" ] && [ -n "${MYSQL_PASSWORD_FILE:-}" ]; then
-#   [ -f "$MYSQL_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_PASSWORD_FILE"; exit 1; }
-#   MYSQL_PASSWORD="$(tr -d '\r\n' < "$MYSQL_PASSWORD_FILE")"
-#   export MYSQL_PASSWORD
-# fi
-
-# if [ -z "${MYSQL_ROOT_PASSWORD:-}" ] && [ -n "${MYSQL_ROOT_PASSWORD_FILE:-}" ]; then
-#   [ -f "$MYSQL_ROOT_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_ROOT_PASSWORD_FILE"; exit 1; }
-#   MYSQL_ROOT_PASSWORD="$(tr -d '\r\n' < "$MYSQL_ROOT_PASSWORD_FILE")"
-#   export MYSQL_ROOT_PASSWORD
-# fi
+# stops if theres an error
 
 NC='\033[0m'
 BLUE='\033[0;34m'
 GREEN='\033[0;32m'
+RED='\033[0;31m'
 
 log_info()  { printf "%b\n" "${BLUE}[INFO]${NC} $*"; }
 log_ok()    { printf "%b\n" "${GREEN}[OK]${NC} $*"; }
+log_error() { printf "%b\n" "${RED}[ERROR]${NC} $*" >&2; }
 
+# --- Read secrets from file (/run/secrets/...) ---
+#check if MYSQL_PASSWORD dosent exist(unset), and MYSQL_PASSWORD_FILE does (is set)
+#reads its content, return error if it cant
+#assigns the content to DB_PASSWORD, and exports it
+if [ -z "${DB_PASSWORD:-}" ] && [ -n "${MYSQL_PASSWORD_FILE:-}" ]; then
+  [ -f "$MYSQL_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_PASSWORD_FILE"; exit 1; }
+  DB_PASSWORD="$(tr -d '\r\n' < "$MYSQL_PASSWORD_FILE")"
+  export DB_PASSWORD
+fi
+
+if [ -z "${DB_ROOT_PASSWORD:-}" ] && [ -n "${MYSQL_ROOT_PASSWORD_FILE:-}" ]; then
+  [ -f "$MYSQL_ROOT_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_ROOT_PASSWORD_FILE"; exit 1; }
+  DB_ROOT_PASSWORD="$(tr -d '\r\n' < "$MYSQL_ROOT_PASSWORD_FILE")"
+  export DB_ROOT_PASSWORD
+fi
 
 service mariadb start;
 

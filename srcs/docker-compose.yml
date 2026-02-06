@@ -1,0 +1,47 @@
+services:
+  nginx:
+    build: ./requirements/nginx
+    container_name: nginx
+    image: nginx
+    ports:
+      - "443:443"
+    # volumes:
+    #   - wordpress:/var/www/html
+    networks:
+      - inception
+    # depends_on:
+    #   - wordpress
+    restart: on-failure
+    # environment:
+    
+  mariadb:
+    build: ./requirements/mariadb
+    container_name: mariadb
+    image: mariadb
+    ports:
+      - "3306:3306"
+    # volumes:
+    #   - mariadb:/var/lib/mysql
+    env_file:
+      - .env
+    secrets:
+      - db_password
+      - db_root_password
+    networks:
+      - inception
+    restart: on-failure
+
+  # wordpress:
+    # image: my-wordpress
+
+#create in /run/secrets/name the file copied
+secrets:
+  db_password:
+    file: ../secrets/db_password.txt
+  db_root_password:
+    file: ../secrets/db_root_password.txt
+
+networks:
+  inception:
+    name: inception
+    driver: bridge

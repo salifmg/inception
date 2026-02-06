@@ -2,7 +2,8 @@
 FROM alpine:3.22
 
 # Installer NGINX   | &&   PTETR OPENSSL EN PLUSTARD
-RUN apk add --no-cache nginx
+RUN apk update && apk upgrade \
+    && apk add --no-cache nginx openssl
 
 # Install / set the application dependencies
 COPY /conf/nginx.conf /etc/nginx/nginx.conf
@@ -14,16 +15,19 @@ COPY . /app
 # Set port as exposed
 EXPOSE 443
 
-# Créer le dossier pour les logs et pid de nginx et pour les certification
+COPY ./tools/create_ssl.sh ./
+
 # jsp si besoin des 2 premier dossiers
 RUN mkdir -p /var/cache/nginx /var/run  /etc/nginx/ssl
 
-# LAUNCH NGINX ON FOURGROUND
-CMD ["nginx", "-g", "daemon off;"]
+RUN  chmod +x ./create_ssl.sh
+
+CMD ["./create_ssl.sh"]
 
 
 
-# # NOT TO DO SINCE TAKING AN ALREADY EXISTING NGINX
+
+# # NOT TO DO SINCE TAKING AN ALREADY EXISTING NGINX IMAGE
 # FROM nginx:alpine3.22
 
 # # set working directory
