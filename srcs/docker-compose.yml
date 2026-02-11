@@ -12,14 +12,13 @@ services:
       retries: 3
       start_period: 15s
       start_interval: 5s
-    # volumes:
-    #   - wordpress:/var/www/html
+    volumes:
+      - wordpress:/var/www/html
     networks:
       - inception
     # depends_on:
     #   - wordpress
     restart: on-failure
-    # environment:
     
   mariadb:
     build: ./requirements/mariadb
@@ -34,8 +33,8 @@ services:
       retries: 3
       start_period: 15s
       start_interval: 5s
-    # volumes:
-    #   - mariadb:/var/lib/mysql
+    volumes:
+      - mariadb:/var/lib/mysql
     env_file:
       - .env
     secrets:
@@ -46,11 +45,44 @@ services:
     restart: on-failure
 
   # wordpress:
-    # image: my-wordpress
+    # build: ./requirements/wordpress
+    # container_name: wordpress
+    # image: wordpress
+    # ports:
+    #  - "9000:9000"
+    # healthcheck:
+      # test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
+      # interval: 1m30s
+      # timeout: 10s
+      # retries: 3
+      # start_period: 15s
+      # start_interval: 5s
+    # volumes:
+    #   - wordpress:/var/www/html
 
-# volumes:
-#   data: {} # a Docker volume is created with root ownership
+    # environment:
+      # WORDPRESS_DB_USER: wordpress
+      # WORDPRESS_DB_PASSWORD_FILE: /run/secrets/db_password
+    # env_file:
+    # secrets:
 
+    # networks:
+    # - inception
+    # depends_on:
+    #   - mariadb
+    # restart: on-failure
+    
+
+# Docker volumes are created with root ownership
+volumes:
+  mariadb:
+    name: mariadb_data
+    # type: volumes
+    driver: local
+  wordpress:
+    name: wordpress_data
+    # type: volumes
+    driver: local
 
 #create in /run/secrets/name the file copied
 secrets:
@@ -59,7 +91,9 @@ secrets:
   db_root_password:
     file: ../secrets/db_root_password.txt
 
+# Customize the network that interconnect containers
 networks:
   inception:
     name: inception
     driver: bridge
+    
