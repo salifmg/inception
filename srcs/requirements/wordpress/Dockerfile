@@ -14,13 +14,22 @@ WORKDIR /app
 
 #php8.2 and not 8.3 even if latest stable because the one most suited for this debian vers
 RUN apt-get update -y && apt-get upgrade -y \
-    && apt-get install -y php php-cli php-mysql \
-    && apt-get install php-fpm \
-    && wget https://fr.wordpress.org/latest-fr_FR.tar.gz -O /tmp/wp.tar.gz | tar zx -C /var/www/html/ \
+    wget \
+    tar \
+    php php-cli php-mysql \
+    php-fpm
+
+RUN wget https://fr.wordpress.org/latest-fr_FR.tar.gz -O /tmp/wp.tar.gz \
+    && tar xf /tmp/wp.tar.gz -C /var/www/ \
     && mv /var/www/wordpress/* /var/www/html/ \
 	&& rm -rf /var/www/wordpress /tmp/wp.tar.gz /var/lib/apt/lists/*
-    #PTETRE A LA ROOT LE WORDPRESS DONC RM -rf wordpress/
 
+#jsp le quel
+RUN chown www-data:www-data /var/www/html/ -R
+# RUN chown root:root /var/www/html/ -R
+
+# Installer WP-CLI (jsp trop prq, facilite gestion jcrois)
+RUN wget /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
 
 # RUN chown -R www-data.www-data /var/www/html/wordpress
 # OU 
@@ -33,5 +42,9 @@ RUN apt-get update -y && apt-get upgrade -y \
 
 EXPOSE 9000
 
-CMD exec bash
 
+#faire manuellement dans script (USER SMAGASSA ET ROOT)
+# wp-config.php
+# RUN cp wp-config-sample.php wp-config.php
+
+CMD ["$@", "bash"]

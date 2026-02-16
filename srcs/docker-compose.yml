@@ -61,15 +61,19 @@ services:
       - wordpress:/var/www/html
 
     # environment:
-    #   WORDPRESS_DB_USER: wordpress
-    #   WORDPRESS_DB_PASSWORD_FILE: /run/secrets/db_password
+      # WORDPRESS_DB_HOST: db:3306
+      # WORDPRESS_DB_USER: ${MYSQL_USER}
+      # WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      # WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      
+      # MYSQL_ROOT_PASSWORD_FILE: ${MYSQL_ROOT_PASSWORD}
     # env_file:
     # secrets:
 
     networks:
     - inception
-    depends_on:
-      - mariadb
+    # depends_on:
+    #   - mariadb
     restart: on-failure
     
 
