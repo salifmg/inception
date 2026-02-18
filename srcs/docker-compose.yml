@@ -5,13 +5,13 @@ services:
     image: nginx
     ports:
       - "443:443"
-    healthcheck:
-      test: ["CMD", "curl", "-kf", "https://localhost"]
-      interval: 1m30s
-      timeout: 10s
-      retries: 3
-      start_period: 15s
-      start_interval: 5s
+    # healthcheck:
+    #   test: ["CMD", "curl", "-kf", "https://localhost"]
+    #   interval: 1m30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 15s
+    #   start_interval: 5s
     volumes:
       - wordpress:/var/www/html
     networks:
@@ -26,13 +26,13 @@ services:
     image: mariadb
     ports:
       - "3306:3306"
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
-      interval: 1m30s
-      timeout: 10s
-      retries: 3
-      start_period: 15s
-      start_interval: 5s
+    # healthcheck:
+    #   test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
+    #   interval: 1m30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 15s
+    #   start_interval: 5s
     volumes:
       - mariadb:/var/lib/mysql
     env_file:
@@ -50,32 +50,33 @@ services:
     image: wordpress
     ports:
      - "9000:9000"
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
-      interval: 1m30s
-      timeout: 10s
-      retries: 3
-      start_period: 15s
-      start_interval: 5s
+    # healthcheck:
+    #   test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
+    #   interval: 1m30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 15s
+    #   start_interval: 5s
     volumes:
       - wordpress:/var/www/html
     env_file:
       - .env
     # environment:
-    #   # WORDPRESS_DB_HOST: db:3306
+    #   WORDPRESS_DB_HOST: db:3306
     #   WORDPRESS_DB_HOST: mariadb:3306
     #   WORDPRESS_DB_USER: ${MYSQL_USER}
     #   WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
     #   WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
 
       # MYSQL_ROOT_PASSWORD_FILE: ${MYSQL_ROOT_PASSWORD}
-    # env_file:
-    # secrets:
+    secrets:
+      - db_password
+      - db_root_password
 
     networks:
     - inception
-    # depends_on:
-    #   - mariadb
+    depends_on:
+      - mariadb
     restart: on-failure
     
 
