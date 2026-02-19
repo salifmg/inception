@@ -10,7 +10,7 @@ WORKDIR /app
 # RUN mkdir -p /srv/www UBUNTU only
 
 #php8.2 and not 8.3 even if latest stable because the one most suited for this debian vers
-RUN apt-get update -y && apt-get upgrade -y \
+RUN apt-get update -y && apt-get install -y \
     wget \
     tar \
     php php-cli php-mysql \
@@ -25,10 +25,14 @@ RUN wget https://fr.wordpress.org/latest-fr_FR.tar.gz -O /tmp/wp.tar.gz \
 # Installer WP-CLI 
 RUN wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
 
-RUN chown www-data:www-data /var/www/html/ -R 
+RUN chmod +x wp-cli.phar \
+    && mv wp-cli.phar /usr/local/bin/wp
 
-RUN find /var/www/html -type f -exec chmod 644 {} + \
- && find /var/www/html -type d -exec chmod 755 {} +
+#REACTIVE APRES
+# RUN chown www-data:www-data /var/www/html/ -R 
+
+# RUN find /var/www/html -type f -exec chmod 644 {} + \
+#  && find /var/www/html -type d -exec chmod 755 {} +
 
 EXPOSE 9000
 

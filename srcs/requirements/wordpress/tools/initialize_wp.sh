@@ -10,50 +10,82 @@ DB_HOST='mariadb'
 if [ -z "${DB_PASSWORD:-}" ] && [ -n "${MYSQL_PASSWORD_FILE:-}" ]; then
   [ -f "$MYSQL_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_PASSWORD_FILE"; exit 1; }
   DB_PASSWORD="$(cat "${MYSQL_PASSWORD_FILE}")"
-  export DB_PASSWORD
 fi
 
 if [ -z "${DB_ROOT_PASSWORD:-}" ] && [ -n "${MYSQL_ROOT_PASSWORD_FILE:-}" ]; then
   [ -f "$MYSQL_ROOT_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_ROOT_PASSWORD_FILE"; exit 1; }
   DB_ROOT_PASSWORD="$(cat "${MYSQL_ROOT_PASSWORD_FILE}")"
-  export DB_ROOT_PASSWORD
 fi
 
-# --- Wait until MariaDB is ready ---
+#inverse de -n (taille non nulle), donc si taille est nulle
+if [ -f "$CREDENTIALS_FILE" ] || [ -z "${CREDENTIALS_FILE:-}" ]; then
+    { log_error "Missing secret file: $CREDENTIALS_FILE"; exit 1; }
+fi
+
+
+#'^ADMIN_USER=' TESTER SANS ACCENT
+if [ -z "${ADMIN_USER:-}" ]; then
+  ADMIN_USER="$(grep '^ADMIN_USER=' "${CREDENTIALS_FILE}")"
+fi
+
+if [ -z "${ADMIN_PASSWORD:-}" ]; then
+  ADMIN_PASSWORD="$(cat "${CREDENTIALS_FILE}")"
+fi
+
+if [ -z "${ADMIN_EMAIL:-}" ]; then
+  ADMIN_EMAIL="$(cat "${CREDENTIALS_FILE}")"
+fi
+
+
+
+if [ -z "${CREATED_USER:-}" ]; then
+  CREATED_USER="$(cat "${CREDENTIALS_FILE}")"
+fi
+
+if [ -z "${USER_PASSWORD:-}" ]; then
+  USER_PASSWORD="$(cat "${CREDENTIALS_FILE}")"
+fi
+
+if [ -z "${USER_EMAIL:-}" ]; then
+  USER_EMAIL="$(cat "${CREDENTIALS_FILE}")"
+fi
+
+
 echo "PING COMMENCE"
 
-#ptetre  mysqladmin
+# --- Wait until MariaDB is ready ---
 until mariadb-admin ping -h"${DB_HOST}" -P"${DB_PORT}" -u"${DB_USER}" -p"${DB_PASSWORD}" --silent; do
   sleep 1
 done
 
-#crois mm pas besoin de host, teste et retire -h"${DB_HOST}" pr ajouter localhost
 echo "PING FINI, REPONSE DE MARIADB RECUE"
 
-# SI $MYSQL_ROOT_PASSWORD_FILE" NE FONCTIONNE 
-# PAS MYSQL_ROOT_PASSWORD="$(tr -d '\r\n' < "$MYSQL_ROOT_PASSWORD_FILE")"
-# ET INCORPORER SECRETS DANS LE DOCKERFILE
-# OU CAT MYSQL_ROOT_PASSWORD_FILE (priorite)
-
 #test si wp-config.php n'existe pas deja
-#--allow-root pour run sous utilisateur root
-# if [-f "$CONFIG_DIR"]; then
-#   echo "[INFO] Config exists, skipping generation."
-# else
-#     wp --allow-root --path="${WP_PATH}" config create \
-#     --dbname="${DB_NAME}" \
-#     --dbuser="${DB_USER}" \
-#     --dbpass="${MYSQL_PASSWORD_FILE}" \
-#     --dbhost="${DB_PORT}"
-# fi
+# --allow-root pour run sous utilisateur root
+if [ -f "$CONFIG_DIR" ]; then
+  echo "[INFO] Config exists, skipping generation."
+else
+    wp --allow-root --path="${WP_PATH}" config create \
+    --dbname="${DB_NAME}" \
+    --dbuser="${DB_USER}" \
+    --dbpass="${DB_PASSWORD}" \
+    --dbhost="${DB_HOST}:${DB_PORT}"
+    rm -f /var/www/html/wp-config-sample.php
+fi
 
-# SI $MYSQL_PASSWORD_FILE" NE FONCTIONNE 
-# PAS DB_PASSWORD="$(tr -d '\r\n' < "$MYSQL_PASSWORD_FILE")"
-# ET INCORPORER SECRETS DANS LE DOCKERFILE
+test=wp --allow-root --path="${WP_PATH}" --url="smagassa.42.fr" core is-installed
+#si deja cree, sinon
+if [ ! "$test" ]; then
+    wp --allow-root --path="${WP_PATH}" core install \
+    --url="smagassa.42.fr" \
+    --title="wordpress smagassa" \
+    --admin_user="supervisor" \
+    --admin_password="strongpassword" \
+    --admin_email="smagassa@student42.fr" \
+    --skip-email
 
-# OU CAT MYSQL_PASSWORD_FILE
+fi
 
 #pr l'instant
 # exec bash
-
 exec php-fpm8.2 -F

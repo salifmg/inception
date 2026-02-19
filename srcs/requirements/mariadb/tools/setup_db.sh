@@ -15,19 +15,17 @@ log_error() { printf "%b\n" "${RED}[ERROR]${NC} $*" >&2; }
 #check if MYSQL_PASSWORD dosent exist(unset), and MYSQL_PASSWORD_FILE does (is set)
 #reads its content, return error if it cant
 #assigns the content to DB_PASSWORD, and exports it
+#pas besoin de export car on donne une valeur
 if [ -z "${DB_PASSWORD:-}" ] && [ -n "${MYSQL_PASSWORD_FILE:-}" ]; then
   [ -f "$MYSQL_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_PASSWORD_FILE"; exit 1; }
   DB_PASSWORD="$(tr -d '\r\n' < "$MYSQL_PASSWORD_FILE")"
-  export DB_PASSWORD
 fi
 
 if [ -z "${DB_ROOT_PASSWORD:-}" ] && [ -n "${MYSQL_ROOT_PASSWORD_FILE:-}" ]; then
   [ -f "$MYSQL_ROOT_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_ROOT_PASSWORD_FILE"; exit 1; }
   DB_ROOT_PASSWORD="$(tr -d '\r\n' < "$MYSQL_ROOT_PASSWORD_FILE")"
-  export DB_ROOT_PASSWORD
 fi
 
-service mariadb start;
 
 #test variables locales (de l'env)
 : "${DB_NAME:?missing DB_NAME}"
@@ -36,22 +34,31 @@ service mariadb start;
 : "${DB_ROOT_PASSWORD:?missing DB_ROOT_PASSWORD}"
 
 
+# -d pour check si dossier cree / pour les fichiers -f
+if [ -d "/var/lib/mysql/${DB_NAME}" ]; then
+  log_info "Won't start mariadb twice (dir /var/lib/mysql/${DB_NAME} exists)"
+else
+  service mariadb start
+fi
+
+
 #SOCKET ET PID
 mkdir -p /run/mysqld /var/lib/mysql
+
 #JSP prq pr le 2eme 
 chown -R mysql:mysql /run/mysqld /var/lib/mysql
 
-#fi for end
+
 flag_db_created=0
-# -d pour check si dossier cree / pour les fichiers -f
 if [ -d "/var/lib/mysql/$DB_NAME" ];then
     flag_db_created=1
     log_info "The database \`${DB_NAME}\` is already created"
 fi
 
-if [ "$flag_db_created" -eq 0 ]; then
+
 #\`FOR SQL identifiers (databases, tables, columns)\` 
 #-u = --user= / -p = --password=
+if [ "$flag_db_created" -eq 0 ]; then
 log_ok "Creating database/user..."
 
 mysql -u root <<SQL

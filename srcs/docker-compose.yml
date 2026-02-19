@@ -72,7 +72,7 @@ services:
     secrets:
       - db_password
       - db_root_password
-
+      - credentials
     networks:
     - inception
     depends_on:
@@ -94,7 +94,9 @@ secrets:
   db_password:
     file: ../secrets/db_password.txt
   db_root_password:
-    file: ../secrets/db_root_password.txt
+    file: ../secrets/db_root_password.txt  
+  credentials:
+    file: ../secrets/credentials.txt
 
 # Customize the network that interconnect containers
 networks:
