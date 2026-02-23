@@ -3,7 +3,8 @@ FROM debian:bookworm
 
 # Installer MARIADB
 RUN apt update -y && apt upgrade -y \
-    && apt-get install mariadb-server -y
+    && apt-get install mariadb-server -y \
+    && rm -rf /var/lib/apt/lists/* 
 
 # Set port as exposed
 EXPOSE 3306

@@ -4,7 +4,8 @@ FROM alpine:3.22
 # Installer NGINX   | &&   PTETR OPENSSL EN PLUSTARD
 RUN apk update && apk upgrade \
     && apk add --no-cache nginx openssl \
-    && apk add --no-cache curl
+    && apk add --no-cache curl \
+    && rm -rf /var/lib/apt/lists/* 
 
 # Install / set the application dependencies
 COPY /conf/nginx.conf /etc/nginx/nginx.conf

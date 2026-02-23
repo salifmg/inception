@@ -3,9 +3,10 @@ set -e
 
 WP_PATH=/var/www/html
 CONFIG_DIR=/var/www/html/wp-config.php
-DB_PORT=3306
-DB_HOST='mariadb'
 WP_TITLE='Inception'
+
+RED='\033[0;31m'
+log_error() { printf "%b\n" "${RED}[ERROR]${NC} $*" >&2; }
 
 if [ -z "${DB_PASSWORD:-}" ] && [ -n "${MYSQL_PASSWORD_FILE:-}" ]; then
   [ -f "$MYSQL_PASSWORD_FILE" ] || { log_error "Missing secret file: $MYSQL_PASSWORD_FILE"; exit 1; }
@@ -18,7 +19,7 @@ if [ -z "${DB_ROOT_PASSWORD:-}" ] && [ -n "${MYSQL_ROOT_PASSWORD_FILE:-}" ]; the
 fi
 
 #inverse de -n (taille non nulle), donc si taille est nulle
-if [ -f "$CREDENTIALS_FILE" ] || [ -z "${CREDENTIALS_FILE:-}" ]; then
+if [ ! -f "$CREDENTIALS_FILE" ] || [ -z "${CREDENTIALS_FILE:-}" ]; then
     { log_error "Missing secret file: $CREDENTIALS_FILE"; exit 1; }
 fi
 
@@ -75,11 +76,12 @@ else
     rm -f /var/www/html/wp-config-sample.php
 fi
 
-admin_created="$(wp --allow-root --path="${WP_PATH}" --url="smagassa.42.fr" core is-installed)"
+# #oubien faire le wp avant, et tester val avec $?
+
 #si deja cree, sinon
-if [ ! "$admin_created" ]; then
+if ! wp --allow-root --path="${WP_PATH}" --url="https://""$DOMAIN_NAME" core is-installed >/dev/null 2>&1; then
     wp --allow-root --path="${WP_PATH}" core install \
-    --url="smagassa.42.fr" \
+    --url="https://""$DOMAIN_NAME" \
     --title="Inception" \
     --admin_user="${ADMIN_USER}" \
     --admin_password="${ADMIN_PASSWORD}" \
@@ -90,13 +92,11 @@ if [ ! "$admin_created" ]; then
 fi
 
 #create user
-#oubien faire le wp avant, et tester val avec $?
 if ! wp --allow-root --path="${WP_PATH}" user exists "${USER_EMAIL}" >/dev/null 2>&1; then
     wp --allow-root --path="${WP_PATH}" user create \
-        "${CREATED_USER}" "${USER_EMAIL}" \
-        --user_pass="${USER_PASSWORD}" \
-        --skip-email \
-        --role=author
+    "${CREATED_USER}" "${USER_EMAIL}" \
+    --user_pass="${USER_PASSWORD}" \
+    --role=author
 fi
 
 #pr l'instant

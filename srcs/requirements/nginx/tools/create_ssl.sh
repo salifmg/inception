@@ -8,7 +8,7 @@ KEY=${CERT_DIR}/cert.key
 
 mkdir -p "$CERT_DIR"
 
-SUBJ="/C=FR/ST=France/L=Paris/O=42 School/OU=smagassa/CN=smagassa/"
+SUBJ="/C=FR/ST=France/L=Paris/O=42 School/OU=smagassa/CN=${DOMAIN_NAME}/"
 
 # Si clef et cert existent déjà (volume monté), on n'écrase pas
 if [ -f "$CRT" ] && [ -f "$KEY" ]; then
@@ -16,7 +16,7 @@ if [ -f "$CRT" ] && [ -f "$KEY" ]; then
 else
   echo "[INFO] Generating self-signed certificate..."
   openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-    -keyout "$KEY" -out "$CRT" -subj "$SUBJ"
+    -keyout "$KEY" -out "$CRT" -subj "$SUBJ" >/dev/null 2>&1
   echo "[OK] Certificate created at $CERT_DIR"
 fi
 
