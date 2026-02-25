@@ -1,3 +1,4 @@
+# Services hosted on containers
 services:
   nginx:
     build: ./requirements/nginx
@@ -63,7 +64,6 @@ services:
       - wordpress:/var/www/html
     env_file:
       - .env
-
     secrets:
       - db_password
       - db_root_password
@@ -75,7 +75,8 @@ services:
     restart: on-failure
     
 
-# Docker volumes are created with root ownership
+# Stock some data that we want to keep even if the container shutdown's, is deleted
+# The data that we want to keep gets set up in the containers
 volumes:
   mariadb:
     name: mariadb_data
@@ -84,7 +85,7 @@ volumes:
     name: wordpress_data
     driver: local
 
-#create in /run/secrets/name the file copied
+#create in /run/secrets/name the file copied, only if selected in container
 secrets:
   db_password:
     file: ../secrets/db_password.txt
