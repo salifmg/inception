@@ -24,29 +24,12 @@ RUN mkdir -p /var/cache/nginx /var/run  /etc/nginx/ssl
 
 RUN  chmod +x ./create_ssl.sh
 
-CMD ["./create_ssl.sh"]
+ENTRYPOINT ["create_ssl.sh"]
 
+# LAUNCH NGINX ON FOURGROUND (PID 1)
+CMD ["nginx", "-g", "daemon off;"] 
 
 
 
 # # NOT TO DO SINCE TAKING AN ALREADY EXISTING NGINX IMAGE
 # FROM nginx:alpine3.22
-
-# # set working directory
-# WORKDIR /app
-
-# # Install / set the application dependencies
-# # COPY /conf/nginx.conf /etc/nginx/nginx.conf
-
-# #testing
-# # <page wordpress>
-# COPY index.html /usr/share/nginx/html
-
-# # Set port as exposed
-# EXPOSE 80
-
-# # Copy in the source code
-# COPY . /app
-
-# # LAUNCH NGINX ON FOURGROUND
-# CMD ["nginx", "-g", "daemon off;"]

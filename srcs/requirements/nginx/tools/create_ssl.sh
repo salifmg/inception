@@ -20,5 +20,5 @@ else
   echo "[OK] Certificate created at $CERT_DIR"
 fi
 
-# LAUNCH NGINX ON FOURGROUND (PID 1)
-exec nginx -g "daemon off;"
+#SI ENTRYPOINT CAR, REMPLACE LE PROCECUS EN COURS PAR UN NOUVEAU (ENGROS RETOURNE SUR LA CMD LINE)
+exec "$@"

@@ -40,8 +40,7 @@ COPY ./tools/initialize_wp.sh ./
 
 RUN  chmod +x ./initialize_wp.sh
 
-RUN sed -i 's|^listen = .*|listen = 0.0.0.0:9000|g' /etc/php/8.2/fpm/pool.d/www.conf \
-    && sed -i '/^listen\.allowed_clients\s*=/d' /etc/php/8.2/fpm/pool.d/www.conf
+RUN sed -i 's|^listen = .*|listen = 0.0.0.0:9000|g' /etc/php/8.2/fpm/pool.d/www.conf
 
 CMD ["./initialize_wp.sh"]
 # CMD ["$@", "bash"]
