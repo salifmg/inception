@@ -1,5 +1,5 @@
 #!/bin/sh
-#CAR PAS BASH SOUS ALPINE DONC SOUS SHELL
+# Not bash because alpine dosent have it (so shell)
 set -e
 
 CERT_DIR=/etc/nginx/ssl
@@ -10,7 +10,7 @@ mkdir -p "$CERT_DIR"
 
 SUBJ="/C=FR/ST=France/L=Paris/O=42 School/OU=smagassa/CN=${DOMAIN_NAME}/"
 
-# Si clef et cert existent déjà (volume monté), on n'écrase pas
+# If key and cert already exists (volume), dosent make an other one
 if [ -f "$CRT" ] && [ -f "$KEY" ]; then
   echo "[INFO] Cert exists, skipping generation."
 else
@@ -20,5 +20,5 @@ else
   echo "[OK] Certificate created at $CERT_DIR"
 fi
 
-#SI ENTRYPOINT CAR, REMPLACE LE PROCECUS EN COURS PAR UN NOUVEAU (ENGROS RETOURNE SUR LA CMD LINE)
+# If entrypoint, bc replace the current process with a new one (basically returns to the cmd line)
 exec "$@"

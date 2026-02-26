@@ -43,4 +43,3 @@ RUN  chmod +x ./initialize_wp.sh
 RUN sed -i 's|^listen = .*|listen = 0.0.0.0:9000|g' /etc/php/8.2/fpm/pool.d/www.conf
 
 CMD ["./initialize_wp.sh"]
-# CMD ["$@", "bash"]

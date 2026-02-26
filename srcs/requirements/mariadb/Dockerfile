@@ -1,15 +1,15 @@
 # Penultimate version of Alpine
 FROM debian:bookworm
 
-# Installer MARIADB
+# Install MariaDB and deletes apt cache
 RUN apt update -y && apt upgrade -y \
     && apt-get install mariadb-server -y \
     && rm -rf /var/lib/apt/lists/* 
 
-# Set port as exposed
+# Set port as exposed (is accessible via other containers)
 EXPOSE 3306
 
-# fichier de configuration de MariaDB
+# config folder of MariaDB
 COPY conf/my.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 
 COPY /tools/setup_db.sh ./

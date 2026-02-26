@@ -1,12 +1,12 @@
 # Services hosted on containers
 services:
   nginx:
-    build: ./requirements/nginx
+    build: ./requirements/nginx   # location of dockerfile to use
     container_name: nginx
-    image: nginx
-    ports:
+    image: nginx:sm   # name given and tag (after :)
+    ports:    # makes a socket with a port of the container / and of the machine
       - "443:443"
-    healthcheck:
+    healthcheck: # executes a cmd to see if the containers responds (meaning it works)
       test: ["CMD", "curl", "-kf", "https://localhost"]
       interval: 1m30s
       timeout: 10s
@@ -17,18 +17,16 @@ services:
       - wordpress:/var/www/html
     networks:
       - inception
-    env_file:
+    env_file: # include environment variables from env file
       - .env
-    depends_on:
+    depends_on: # dosent get created until wordpress container is done
       - wordpress
     restart: on-failure
     
   mariadb:
     build: ./requirements/mariadb
     container_name: mariadb
-    image: mariadb
-    ports:
-      - "3306:3306"
+    image: mariadb:sm
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
       interval: 1m30s
@@ -50,9 +48,7 @@ services:
   wordpress:
     build: ./requirements/wordpress
     container_name: wordpress
-    image: wordpress
-    ports:
-     - "9000:9000"
+    image: wordpress:sm
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h $DB_HOST -P $DB_PORT -u $DB_USER -p$(cat $MYSQL_PASSWORD_FILE)"]
       interval: 1m30s
