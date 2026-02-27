@@ -1,8 +1,3 @@
-# for DB or Wordpress
-# # Setup an app user so the container doesn't run as the root user
-# RUN useradd app
-# USER app
-
 FROM debian:bookworm
 
 WORKDIR /app
@@ -22,7 +17,7 @@ RUN wget https://fr.wordpress.org/latest-fr_FR.tar.gz -O /tmp/wp.tar.gz \
     && mv /var/www/wordpress/* /var/www/html/ \
 	&& rm -rf /var/www/wordpress /tmp/wp.tar.gz /var/lib/apt/lists/*
 
-# Installer WP-CLI 
+# Install WP-CLI 
 RUN wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
 
 RUN chmod +x wp-cli.phar \

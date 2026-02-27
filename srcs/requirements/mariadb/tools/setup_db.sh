@@ -59,10 +59,10 @@ fi
 #\`FOR SQL identifiers (databases, tables, columns)\` 
 #-u = --user= / -p = --password= / -eq means equal
 if [ "$flag_db_created" -eq 0 ]; then
-log_ok "Creating database/user..."
+  log_ok "Creating database/user..."
 
-# creates the database and users / their privileges
-mysql -u root <<SQL
+  # creates the database and users / their privileges
+  mysql -u root <<SQL
 CREATE DATABASE \`${DB_NAME}\`;
 CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
@@ -70,7 +70,7 @@ ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
 FLUSH PRIVILEGES;
 SQL
 
-mysqladmin -u root -p"${DB_ROOT_PASSWORD}" shutdown
+  mysqladmin -u root -p"${DB_ROOT_PASSWORD}" shutdown
 fi
 
 # run with --user=mysql and not root for security reasons
