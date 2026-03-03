@@ -10,7 +10,7 @@ RUN apt update -y && apt upgrade -y \
 EXPOSE 3306
 
 # config folder of MariaDB
-COPY conf/my.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
+COPY ./conf/my.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 
 COPY /tools/setup_db.sh ./
 

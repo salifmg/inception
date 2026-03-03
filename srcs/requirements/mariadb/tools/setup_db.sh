@@ -35,34 +35,38 @@ fi
 : "${DB_ROOT_PASSWORD:?missing DB_ROOT_PASSWORD}"
 
 
-# -d to check if folder created / for files -f
-if [ -d "/var/lib/mysql/${DB_NAME}" ]; then
-  log_info "Won't start mariadb twice (dir /var/lib/mysql/${DB_NAME} exists)"
-else
-  service mariadb start     # start as root
-fi
-
-
 mkdir -p /run/mysqld /var/lib/mysql
-
 # Makes mysql the owner of theres folders
 chown -R mysql:mysql /run/mysqld /var/lib/mysql
 
 
 flag_db_created=0
-if [ -d "/var/lib/mysql/$DB_NAME" ];then
+# -d to check if folder created / for files -f
+if [ -d "/var/lib/mysql/${DB_NAME}" ]; then
+  log_info "Won't start mariadb twice (dir /var/lib/mysql/${DB_NAME} exists)"
     flag_db_created=1
-    log_info "The database \`${DB_NAME}\` is already created"
+else
+  # not service mariadb start, because launches with its own parameters so errors
+  mariadbd --silent-startup --skip-networking >/dev/null 2>&1 & # & at the end to launch in background, so have access with $!
+  pid="$!"
 fi
-
 
 #\`FOR SQL identifiers (databases, tables, columns)\` 
 #-u = --user= / -p = --password= / -eq means equal
 if [ "$flag_db_created" -eq 0 ]; then
   log_ok "Creating database/user..."
 
-  # creates the database and users / their privileges
-  mysql -u root <<SQL
+  for i in {1..60}; do
+      if mysqladmin ping --silent >/dev/null 2>&1; then
+        break
+      fi
+      sleep 1
+    done
+
+  log_info "Creating database/user..."
+
+# creates the database, users, and root pass / their privileges
+  mysql --socket=/run/mysqld/mysqld.sock -u root <<SQL
 CREATE DATABASE \`${DB_NAME}\`;
 CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
@@ -71,7 +75,12 @@ FLUSH PRIVILEGES;
 SQL
 
   mysqladmin -u root -p"${DB_ROOT_PASSWORD}" shutdown
+
+  # test pid to see if the process has ended by checking its return status (0 = clean exit)
+  wait "$pid"
+else
+  log_warn "Database '$DB_NAME' already present. Skipping creation..." # database already exist just warning message
 fi
 
 # run with --user=mysql and not root for security reasons
-exec mariadbd --user=mysql
+exec mariadbd --user=mysql #  --silent-startup

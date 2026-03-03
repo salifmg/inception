@@ -28,7 +28,7 @@ services:
     container_name: mariadb
     image: mariadb:sm
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
       interval: 1m30s
       timeout: 10s
       retries: 3
