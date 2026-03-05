@@ -5,10 +5,12 @@ set -e    # stops if theres an error
 NC='\033[0m'
 BLUE='\033[0;34m'
 GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
 RED='\033[0;31m'
 
 log_info()  { printf "%b\n" "${BLUE}[INFO]${NC} $*"; }
 log_ok()    { printf "%b\n" "${GREEN}[OK]${NC} $*"; }
+log_warn()  { printf "%b\n" "${YELLOW}[WARN] $*${NC}"; }
 log_error() { printf "%b\n" "${RED}[ERROR]${NC} $*" >&2; }
 
 
@@ -56,6 +58,7 @@ fi
 if [ "$flag_db_created" -eq 0 ]; then
   log_ok "Creating database/user..."
 
+  #loop to wait for mariadb service to be started
   for i in {1..60}; do
       if mysqladmin ping --silent >/dev/null 2>&1; then
         break

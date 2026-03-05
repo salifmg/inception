@@ -24,11 +24,10 @@ RUN mkdir -p /var/cache/nginx /var/run  /etc/nginx/ssl
 # give the right to execute
 RUN  chmod +x ./create_ssl.sh
 
-
-# ENTRYPOINT ["./create_ssl.sh"]  
+ENTRYPOINT ["./create_ssl.sh"]  
 
 # LAUNCH NGINX ON FOURGROUND (PID 1)
-CMD ["./create_ssl.sh"] 
+CMD ["nginx", "-g", "daemon off;"] 
 
 
 # # NOT TO DO SINCE TAKING AN ALREADY EXISTING NGINX IMAGE

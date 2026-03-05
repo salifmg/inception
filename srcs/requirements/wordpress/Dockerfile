@@ -24,10 +24,10 @@ RUN chmod +x wp-cli.phar \
     && mv wp-cli.phar /usr/local/bin/wp
 
 #REACTIVE APRES
-# RUN chown www-data:www-data /var/www/html/ -R 
+RUN chown www-data:www-data /var/www/html/ -R 
 
-# RUN find /var/www/html -type f -exec chmod 644 {} + \
-#  && find /var/www/html -type d -exec chmod 755 {} +
+RUN find /var/www/html -type f -exec chmod 644 {} + \
+ && find /var/www/html -type d -exec chmod 755 {} +
 
 EXPOSE 9000
 

@@ -20,4 +20,5 @@ else
   echo "[OK] Certificate created at $CERT_DIR"
 fi
 
-exec nginx -g "daemon off;"
+# If entrypoint, bc replace the current process with a new one (basically returns to the cmd line)
+exec "$@"

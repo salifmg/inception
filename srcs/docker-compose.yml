@@ -27,6 +27,8 @@ services:
     build: ./requirements/mariadb
     container_name: mariadb
     image: mariadb:sm
+    expose:
+      - 3306
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h localhost -uroot -p$(cat $MYSQL_ROOT_PASSWORD_FILE)"]
       interval: 1m30s
@@ -49,6 +51,8 @@ services:
     build: ./requirements/wordpress
     container_name: wordpress
     image: wordpress:sm
+    expose:
+      - 9000
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h $DB_HOST -P $DB_PORT -u $DB_USER -p$(cat $MYSQL_PASSWORD_FILE)"]
       interval: 1m30s
