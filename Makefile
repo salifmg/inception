@@ -35,6 +35,7 @@ restarting = cd $(WORKDIR)/srcs && docker compose restart
 
 volume_mp = cd $(WORKDIR)/srcs && docker volume inspect -f '"Mountpoint": "{{ .Mountpoint }}"' $(ALL_VOLUMES)
 
+db_tables = cd $(WORKDIR) && docker exec -it mariadb sh -lc "mariadb -u root -p"$$(cat secrets/db_root_password.txt)" -e 'SHOW DATABASES; USE smagassa_db; SHOW TABLES; SELECT * FROM wp_users\G;'"
 
 all: 
 	@$(build)
@@ -75,10 +76,13 @@ inspect:
 mountpoint:
 	@$(volume_mp)
 
+database:
+	@$(db_tables)
+
 cmd:
-	@echo "commands available: volume, down, clean, fclean, restart, log, system, image, container, network, inspect, mountpoint and re"
+	@echo "commands available: volume, down, clean, fclean, restart, log, system, image, container, network, inspect, mountpoint, database, and re"
 
 
 re: clean all
 
-.PHONY: all volume down clean fclean restart log system image container network inspect mountpoint re
+.PHONY: all volume down clean fclean restart log system image container network inspect mountpoint database re
