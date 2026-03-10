@@ -5,12 +5,12 @@ Le but de ce projet est de creer une machine virtuelle, et de faire en sorte qu'
 Pour accompagner ce service, la creation de sa base de donnees et un serveur web lancé localement
 
 # Table of contents
-- [Description](github.com/Rageven/inception/blob/main/README.md#Description) 
-- [Instructions](github.com/Rageven/inception/blob/main/README.md#Instructions)
-- [Resources](github.com/Rageven/inception/blob/main/README.md#Resources)
-    -    [Links](github.com/Rageven/inception/blob/main/README.md#Références-techniques)
-    -    [AI utilisation](github.com/Rageven/inception/blob/main/README.md#Utilisation-de-l'IA)
-- [Project description](github.com/Rageven/inception/blob/main/README.md#Project-description)
+- [Description](#description) 
+- [Instructions](#instructions)
+- [Resources](#ressources)
+    -    [Links](#références-techniques)
+    -    [AI utilisation](#utilisation-de-lia)
+- [Project description](#project-description)
 
 
 ## Description
@@ -96,6 +96,7 @@ https://smagassa.42.fr
 - `make` : cree des images de tout les services, et les execute pour cree des containers
 - `make down` : stoppe les conteneurs
 - `make restart` : redémarre les services
+- `make re` : nettoyage des images et relance le make
 - `make clean` : stoppe + supprime les images
 - `make fclean` : nettoyage complet (images, volumes, cache)
 ---
@@ -108,11 +109,15 @@ https://smagassa.42.fr
 ### Références techniques
 - Docker Docs: https://docs.docker.com/
 - Docker Compose Docs: https://docs.docker.com/compose/
+- Docker cheat sheet: https://gist.github.com/jpchateau/4efb6ed0587c1c0e37c3
 - Youtube Docker Guide: https://www.youtube.com/watch?v=DQdB7wFEygo
-- Youtube Container / VM difference explaination: https://www.youtube.com/watch?v=aN4PCILrbBg 
+- Youtube Container / VM difference explaination: https://www.youtube.com/watch?v=aN4PCILrbBg
+- Inception Guide: https://tuto.grademe.fr/inception/
+- Guide with no DB implementation in WP : https://www.digitalocean.com/community/tutorials/how-to-install-wordpress-with-docker-compose#installing-wordpress-with-docker-compose
 ---
 
 - NGINX Docs: https://nginx.org/en/docs/
+    - Config file: https://www.nicelydev.com/nginx/comprendre-nginx-conf
 ---
 
 - MariaDB Docs: https://mariadb.com/kb/en/documentation/
@@ -126,14 +131,50 @@ https://smagassa.42.fr
     - Setup Admin User: https://developer.wordpress.org/cli/commands/core/
     - Setup Users: https://developer.wordpress.org/cli/commands/user/
 - PHP-FMP explaination and inclusion in nginx: https://grafikart.fr/tutoriels/php-fpm-nginx-693
+---
+
+- Volumes location: https://evodify.com/change-docker-storage-location/
+- How secrets should be implemented : https://docs.docker.com/engine/swarm/secrets/#use-secrets-in-compose
+- Network driver's choice : https://docs.docker.com/engine/network/drivers/
 
 ### Utilisation de l'IA
 L'IA a été utilisée comme assistant technique pour:
+- Comprendre le fonctionnement exact de certaines fonctionnalites
 - structurer et clarifier la documentation du projet
 - vérifier la cohérence entre `docker-compose.yml`, `Makefile` et scripts de setup
-- reformuler les instructions pour faciliter la reproductibilité
+- reformuler les instructions pour faciliter la reproductibilité et lisibilite
 
-L'implémentation, les choix de configuration et les tests restent sous contrôle humain.
+L'implémentation, les choix de configuration et les tests restent sous contrôle humain
 
 ## Project description
-h
+
+### Virtual Machines vs Docker
+- **Virtual Machines**: bare-metal hypervisor need a server OS so no-go for us, goes over guest OS, heavier resource usage, slower startup, less efficient because goes through hypervisor, stronger OS-level isolation.
+- **Docker containers**: share host kernel meaning no performance lost, takes dynamicaly space no need to allocate, lightweight, fast startup, fast to debug, not as secured than VM, load libraries only once (if multiple usage in same container)\
+ideal for service-based development
+
+We choose to use Dockers, because the project requires service orchestration and reproducible environments with lower resources utilization.
+
+<img src="Images/hypervisor-types.png" alt="Sample Image" style="width:49%; height:auto;">
+<img src="Images/docker-usage.png" alt="Sample Image" style="width:50%; height:322;">
+
+
+
+
+### Secrets vs Environment Variables
+- **Environment variables**: easy to use, but sensitive values can leak via process lists, logs, or inspection output.
+- **Docker secrets**: mounted as files at runtime (`/run/secrets/...`), better separation for sensitive data.
+
+secrets for passwords, `.env` for non-sensitive config.
+
+### Docker Network vs Host Network
+- **Docker bridge network**: isolated container network, explicit published ports, safer defaults.
+- **Host network**: container shares host network stack, less isolation, potential port conflicts.
+
+Docker bridge network, with controlled exposure of HTTPS only.
+
+### Docker Volumes vs Bind Mounts
+- **Volumes**: Docker-managed storage with stable lifecycle and easier service wiring.
+- **Bind mounts**: direct host path mapping, useful when a host path is required by the subject.
+
+named volumes using `driver_opts` bind to `/home/<login>/data/mariadb` and `/home/<login>/data/wordpress`.

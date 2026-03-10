@@ -64,6 +64,18 @@ until mariadb-admin ping -h"${DB_HOST}" -P"${DB_PORT}" -u"${DB_USER}" -p"${DB_PA
   sleep 1
 done
 
+#because of option siteurl and home dosent add port if 443
+#need to set the exact url (no 443, because it will just call https://smagassa.42.fr)
+
+#could've just modify DOMAIN_NAME to https://smagassa.42.fr:port
+#but would need to modify CN=${DOMAIN_NAME} TO CN=smagassa.42.fr in the nginx SSL key creation script
+#and do a grep after : to compare to 443
+if [ "$WP_PORT" = "443" ]; then
+  WP_URL="https://${DOMAIN_NAME}"
+else
+  WP_URL="https://${DOMAIN_NAME}:${WP_PORT}"
+fi
+
 
 # test if si wp-config.php isnt early existing
 # --allow-root to run as root user
@@ -81,9 +93,9 @@ fi
 
 # test if already created
 # if not install create tables in mariadb, and admin user
-if ! wp --allow-root --path="${WP_PATH}" --url="https://""$DOMAIN_NAME" core is-installed >/dev/null 2>&1; then
+if ! wp --allow-root --path="${WP_PATH}" --url="$WP_URL" core is-installed >/dev/null 2>&1; then
     wp --allow-root --path="${WP_PATH}" core install \
-    --url="https://""$DOMAIN_NAME" \
+    --url="$WP_URL" \
     --title="Inception" \
     --admin_user="${ADMIN_USER}" \
     --admin_password="${ADMIN_PASSWORD}" \
@@ -91,6 +103,9 @@ if ! wp --allow-root --path="${WP_PATH}" --url="https://""$DOMAIN_NAME" core is-
     --skip-email \
     --skip-plugins --skip-themes
 fi
+
+wp --allow-root --path="${WP_PATH}" option update home "${WP_URL}" >/dev/null
+wp --allow-root --path="${WP_PATH}" option update siteurl "${WP_URL}" >/dev/null
 
 # create user
 if ! wp --allow-root --path="${WP_PATH}" user exists "${USER_EMAIL}" >/dev/null 2>&1; then
