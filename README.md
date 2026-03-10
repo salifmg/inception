@@ -150,28 +150,33 @@ L'implémentation, les choix de configuration et les tests restent sous contrôl
 
 ### Virtual Machines vs Docker
 - **Virtual Machines**: bare-metal hypervisor need a server OS so no-go for us, goes over guest OS, heavier resource usage, slower startup, less efficient because goes through hypervisor, stronger OS-level isolation.
-- **Docker containers**: share host kernel meaning no performance lost, takes dynamicaly space no need to allocate, lightweight, fast startup, fast to debug, not as secured than VM, load libraries only once (if multiple usage in same container)\
-ideal for service-based development
+
+- **Docker containers**: share host kernel meaning no performance lost, takes dynamicaly space no need to allocate, lightweight, fast startup, fast to debug, not as secured than VM, load libraries only once (if multiple usage in same container); ideal for service-based development
 
 We choose to use Dockers, because the project requires service orchestration and reproducible environments with lower resources utilization.
 
-<img src="Images/hypervisor-types.png" alt="Sample Image" style="width:49%; height:auto;">
-<img src="Images/docker-usage.png" alt="Sample Image" style="width:50%; height:322;">
-
-
+<img src="Images/hypervisor-types.png" alt="Sample Image" style="width:49%; height:300;">
+<img src="Images/docker-usage.png" alt="Sample Image" style="width:50%; height:300;">
 
 
 ### Secrets vs Environment Variables
-- **Environment variables**: easy to use, but sensitive values can leak via process lists, logs, or inspection output.
-- **Docker secrets**: mounted as files at runtime (`/run/secrets/...`), better separation for sensitive data.
+- **Environment variables**: easy to use, but sensitive values can leak via process lists (accessed through PID), logs such as git, or inspection output (docker inspect)
 
-secrets for passwords, `.env` for non-sensitive config.
+- **Docker secrets**: mounted as files at runtime (`/run/secrets/...`), better separation for sensitive data since no direct access
+
+We choose to use both; `secrets` for passwords and sensitive informations and `.env` for non-sensitive config.
+
+		<img src="Images/secret-and-env.png" alt="Sample Image" style="width:80¨¨%; height:auto;">
+
 
 ### Docker Network vs Host Network
 - **Docker bridge network**: isolated container network, explicit published ports, safer defaults.
+
 - **Host network**: container shares host network stack, less isolation, potential port conflicts.
 
 Docker bridge network, with controlled exposure of HTTPS only.
+
+
 
 ### Docker Volumes vs Bind Mounts
 - **Volumes**: Docker-managed storage with stable lifecycle and easier service wiring.
