@@ -83,7 +83,7 @@ fi
 
 TARGET_DBHOST="${DB_HOST}:${DB_PORT}"
 
-if [ -f "$CONFIG_DIR" ]; then
+if [ -f "$CONFIG_DIR" ]; then # search for "define( *'DB_HOST'" in config file ("$CONFIG_DIR"), if found we select from DB_HOST to " space :port"
   CURRENT_DBHOST="$(grep -m1 "define( *'DB_HOST'" "$CONFIG_DIR" | sed -E "s/.*'DB_HOST',[[:space:]]*'([^']+)'.*/\1/")"
 
   if [ -z "$CURRENT_DBHOST" ] || [ "$CURRENT_DBHOST" != "$TARGET_DBHOST" ]; then
