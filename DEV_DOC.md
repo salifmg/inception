@@ -1,15 +1,16 @@
 # DEV_DOC
 
-## Objectif
-Ce document fournit les instructions techniques pour un développeur qui doit lancer, maintenir et diagnostiquer la stack `Inception`.
+## Objective
+This document provides technical instructions for a developer who needs to run, maintain, and troubleshoot the `Inception` stack.
 
-## 1. Prérequis
-- OS Linux/macOS (ou VM Linux 42)
+## 1. Prerequisites
+- Linux-based OS
 - Docker Engine + Docker Compose plugin
 - `make`
-- Accès en écriture au projet
+- Write access to the project
+- Install `git-all`
 
-Vérifications rapides:
+Quick checks:
 
 ```bash
 docker --version
@@ -19,20 +20,37 @@ make --version
 
 ## 2. Setup
 
-### 2.1 Cloner et se placer dans le repo
+### 2.1 Clone and move into the repository
 ```bash
-git clone <repo-url>
+git clone <repo-url> salif
 cd salif
 ```
 
-### 2.2 Définir le domaine local
-Ajouter dans `/etc/hosts`:
+### 2.2 Set the local domain
+Add to `/etc/hosts`:
 
 ```txt
 127.0.0.1 smagassa.42.fr
 ```
 
-### 2.3 Créer les secrets
+### 2.3 Define volume storage location (mountpoint)
+- Go to the `/etc/docker` directory
+- Create the `daemon.json` file (to configure where volumes are stored)
+- Add:
+
+```txt
+{
+    "data-root": "home/smagassa/data/docker"
+}
+```
+
+Then restart Docker so it applies the new daemon configuration
+
+```
+sudo systemctl restart docker
+```
+
+### 2.4 Create secrets
 ```bash
 mkdir -p secrets
 ```
@@ -57,11 +75,12 @@ USER_PASSWORD=user_password
 USER_EMAIL=user@example.com
 ```
 
-### 2.4 Créer l'environnement Compose
-Créer `srcs/.env`:
+### 2.5 Create the Compose environment
+Create `srcs/.env`:
 
 ```env
 DOMAIN_NAME=smagassa.42.fr
+WP_PORT=443
 
 DB_NAME=smagassa_db
 DB_USER=smagassa
@@ -73,34 +92,34 @@ MYSQL_ROOT_PASSWORD_FILE=/run/secrets/db_root_password
 CREDENTIALS_FILE=/run/secrets/credentials
 ```
 
-### 2.5 Build et lancement initial
+### 2.6 Build and initial startup
 ```bash
 make
 ```
 
-Stack lancée:
-- `nginx` en `443`
-- `wordpress` (PHP-FPM) en interne `9000`
-- `mariadb` en interne `3306`
+Running stack:
+- `nginx` on `443`
+- `wordpress` (PHP-FPM) internally on `9000`
+- `mariadb` internally on `3306`
 
-## 3. Utilisation Makefile
+## 3. Makefile usage
 
-Commandes principales:
+Main commands:
 - `make` : build + up (`docker compose up --build -d --wait`)
-- `make down` : stoppe la stack
-- `make restart` : redémarre les services
-- `make log` : logs agrégés des services
-- `make container` : liste les conteneurs actifs
-- `make image` : liste les images locales
-- `make network` : liste les réseaux Docker
-- `make inspect` : inspecte le réseau `inception`
-- `make mountpoint` : affiche les chemins de montage des volumes
-- `make database` : exécute des checks SQL (DB, tables, `wp_users`)
-- `make clean` : `down` + suppression images
-- `make fclean` : nettoyage complet (images, volumes, cache)
-- `make re` : rebuild complet (`clean` puis `make`)
+- `make down` : stops the stack
+- `make restart` : restarts services
+- `make log` : aggregated service logs
+- `make container` : lists active containers
+- `make image` : lists local images
+- `make network` : lists Docker networks
+- `make inspect` : inspects the `inception` network
+- `make mountpoint` : shows volume mount paths
+- `make database` : runs SQL checks (DB, tables, `wp_users`)
+- `make clean` : `down` + remove images
+- `make fclean` : full cleanup (images, volumes, cache)
+- `make re` : full rebuild (`clean` then `make`)
 
-Commande d’aide:
+Help command:
 
 ```bash
 make cmd
@@ -108,7 +127,7 @@ make cmd
 
 ## 4. Docker Compose Commands
 
-Le projet s’appuie sur `srcs/docker-compose.yml`. Pour déboguer sans Makefile:
+The project relies on `srcs/docker-compose.yml`. To debug without the Makefile:
 
 ```bash
 cd srcs
@@ -119,7 +138,7 @@ docker compose restart
 docker compose down
 ```
 
-Checks ciblés:
+Targeted checks:
 
 ```bash
 docker compose exec nginx nginx -t
@@ -129,25 +148,25 @@ docker compose exec wordpress php-fpm8.2 -t
 
 ## 5. Data Persistence
 
-La persistance est assurée par 2 volumes nommés dans Compose:
+Persistence is ensured by 2 named volumes in Compose:
 - `mariadb_data` -> `/var/lib/mysql`
 - `wordpress_data` -> `/var/www/html`
 
 Implications:
-- `make down` ne supprime pas les données
-- `make clean` ne supprime pas les volumes
-- `make fclean` supprime les volumes et entraîne la perte des données persistées
+- `make down` does not delete data (cache)
+- `make clean` does not delete volumes
+- `make fclean` deletes volumes and causes loss of persisted data
 
 Inspection:
 
 ```bash
 make mountpoint
-docker volume ls
-docker volume inspect mariadb_data wordpress_data
+make volume / docker volume ls
+make inspect / docker volume inspect mariadb_data wordpress_data
 ```
 
-## 6. Dépannage rapide
-- Site inaccessible: vérifier `/etc/hosts`, puis `make log`
-- Erreur DB WordPress: vérifier `srcs/.env` et `secrets/db_password.txt`
-- Login admin impossible: vérifier `secrets/credentials.txt`, redémarrer la stack (`make down && make`)
-- Conteneur KO: `make container` puis logs ciblés avec `docker compose logs <service>` depuis `srcs/`
+## 6. Quick troubleshooting
+- Site unreachable: check `/etc/hosts`, then `make log`
+- WordPress DB error: check `srcs/.env` and `secrets/db_password.txt`
+- Admin login fails: check `secrets/credentials.txt`, restart the stack (`make down && make`)
+- Container down: run `make container`, then targeted logs with `docker compose logs <service>` from `srcs/`

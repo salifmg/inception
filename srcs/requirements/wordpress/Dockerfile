@@ -23,7 +23,7 @@ RUN wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.ph
 RUN chmod +x wp-cli.phar \
     && mv wp-cli.phar /usr/local/bin/wp
 
-#REACTIVE APRES
+# put in commentary if too slow to compile
 RUN chown www-data:www-data /var/www/html/ -R 
 
 RUN find /var/www/html -type f -exec chmod 644 {} + \

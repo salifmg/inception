@@ -1,46 +1,52 @@
 *This project has been created as part of the 42 curriculum by smagassa*
 
 # Inception
-Le but de ce projet est de creer une machine virtuelle, et de faire en sorte qu'elle puisse heberger un site wordpress en utilisant des dockers.\
-Pour accompagner ce service, la creation de sa base de donnees et un serveur web lancé localement
+The goal of this project is to create a virtual machine and make it host a WordPress site using Docker containers.\
+To support this service, a database and a locally running web server are also set up.
 
 # Table of contents
 - [Description](#description) 
 - [Instructions](#instructions)
-- [Resources](#ressources)
-    -    [Links](#références-techniques)
-    -    [AI utilisation](#utilisation-de-lia)
+- [Resources](#resources)
+    -    [Technical References](#technical-references)
+    -    [AI utilization](#ai-utilization)
 - [Project description](#project-description)
-
+    -    [Virtual Machines vs Docker](#virtual-machines-vs-docker)
+    -    [Secrets vs Environment Variables](#secrets-vs-environment-variables)
+    -    [Docker Network vs Host Network](#docker-network-vs-host-network)
+    -    [Docker Volumes vs Bind Mounts](#docker-volumes-vs-bind-mounts)
+---
 
 ## Description
-Ce projet déploie une stack web conteneurisée avec Docker Compose:
-- `nginx` (TLS en `443`)
+This project deploys a containerized web stack with Docker Compose:
+- `nginx` (TLS on `443`)
 - `wordpress` (PHP-FPM)
 - `mariadb`
 
-Le tout est orchestré via le `Makefile`, avec des volumes persistants (`wordpress_data`, `mariadb_data`) et un réseau dédié (`inception`).
+Everything is orchestrated via the `Makefile`, with persistent volumes (`wordpress_data`, `mariadb_data`) and a dedicated network (`inception`).
+
+---
 
 ## Instructions
-### 1. Prérequis
-- Docker + Docker Compose installés
-- `make` installé
+### 1. Prerequisites
+- Docker + Docker Compose installed
+- `make` installed
 
-### 2. Ajouter le domaine local
-Ajouter cette ligne dans `/etc/hosts`:
+### 2. Add the local domain
+Add this line to `/etc/hosts`:
 
 ```txt
 127.0.0.1 smagassa.42.fr
 ```
 
-### 3. Créer les secrets
-Créer un dossier `secrets/` à la racine:
+### 3. Create secrets
+Create a `secrets/` directory at the project root:
 
 ```bash
 mkdir -p secrets
 ```
 
-Créer les fichiers suivants:
+Create the following files:
 
 `secrets/db_password.txt`
 ```txt
@@ -64,11 +70,12 @@ USER_PASSWORD=user_password
 USER_EMAIL=user@example.com
 ```
 
-### 4. Créer `.env`
-Créer le fichier via la cmd `srcs/.env` et lui attribuer comme contenu:
+### 4. Create `.env`
+Create `srcs/.env` with the following content:
 
 ```env
 DOMAIN_NAME=smagassa.42.fr
+WP_PORT=443
 
 DB_NAME=smagassa_db
 DB_USER=smagassa
@@ -80,33 +87,40 @@ MYSQL_ROOT_PASSWORD_FILE=/run/secrets/db_root_password
 CREDENTIALS_FILE=/run/secrets/credentials
 ```
 
-### 5. Lancer le projet
+### 5. Run the project
 
 ```bash
 make
 ```
 
-Puis ouvrir:
+Then open:
 
 ```txt
-https://smagassa.42.fr
+Website access: https://smagassa.42.fr
+```
+OR
+```txt
+Admin panel: https://smagassa.42.fr/wp-admin
 ```
 
-### 6. Commandes utiles
-- `make` : cree des images de tout les services, et les execute pour cree des containers
-- `make down` : stoppe les conteneurs
-- `make restart` : redémarre les services
-- `make re` : nettoyage des images et relance le make
-- `make clean` : stoppe + supprime les images
-- `make fclean` : nettoyage complet (images, volumes, cache)
----
-- `make log` : affiche les logs Compose
-- `make database` : inspecte les DB/tables/utilisateurs WordPress
-- `make container` : liste tout les containers etant en execution
-- `make image` : liste toutes les images ayant ete crees
+### 6. Useful commands
+- `make` : builds images for all services and runs them as containers
+- `make down` : stops containers
+- `make restart` : restarts services
+- `make re` : cleans images and reruns `make`
+- `make clean` : stops + removes images
+- `make fclean` : full cleanup (images, volumes, cache)
+<br />
 
-## Ressources
-### Références techniques
+- `make log` : shows Compose logs
+- `make database` : inspects WordPress DB/tables/users
+- `make container` : lists all running containers
+- `make image` : lists all created images
+
+---
+
+## Resources
+### Technical References
 - Docker Docs: https://docs.docker.com/
 - Docker Compose Docs: https://docs.docker.com/compose/
 - Docker cheat sheet: https://gist.github.com/jpchateau/4efb6ed0587c1c0e37c3
@@ -114,16 +128,16 @@ https://smagassa.42.fr
 - Youtube Container / VM difference explaination: https://www.youtube.com/watch?v=aN4PCILrbBg
 - Inception Guide: https://tuto.grademe.fr/inception/
 - Guide with no DB implementation in WP : https://www.digitalocean.com/community/tutorials/how-to-install-wordpress-with-docker-compose#installing-wordpress-with-docker-compose
----
+<br />
 
 - NGINX Docs: https://nginx.org/en/docs/
     - Config file: https://www.nicelydev.com/nginx/comprendre-nginx-conf
----
+<br />
 
 - MariaDB Docs: https://mariadb.com/kb/en/documentation/
     - MariaDB config file: https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files/
     - MariaDB connexion: https://mariadb.com/docs/server/server-usage/connecting/mariadb-connecting-guide-1
----
+<br />
 
 - WordPress CLI Installation: https://make.wordpress.org/cli/handbook/guides/installing/
 - WordPress CLI Docs: https://developer.wordpress.org/cli/commands/
@@ -131,20 +145,22 @@ https://smagassa.42.fr
     - Setup Admin User: https://developer.wordpress.org/cli/commands/core/
     - Setup Users: https://developer.wordpress.org/cli/commands/user/
 - PHP-FMP explaination and inclusion in nginx: https://grafikart.fr/tutoriels/php-fpm-nginx-693
----
+<br />
 
 - Volumes location: https://evodify.com/change-docker-storage-location/
 - How secrets should be implemented : https://docs.docker.com/engine/swarm/secrets/#use-secrets-in-compose
 - Network driver's choice : https://docs.docker.com/engine/network/drivers/
 
-### Utilisation de l'IA
-L'IA a été utilisée comme assistant technique pour:
-- Comprendre le fonctionnement exact de certaines fonctionnalites
-- structurer et clarifier la documentation du projet
-- vérifier la cohérence entre `docker-compose.yml`, `Makefile` et scripts de setup
-- reformuler les instructions pour faciliter la reproductibilité et lisibilite
+### AI utilization
+AI was used as a technical assistant to:
+- understand the exact behavior of specific features
+- structure and clarify project documentation
+- verify consistency between `docker-compose.yml`, `Makefile`, and setup scripts
+- rephrase instructions to improve reproducibility and readability
 
-L'implémentation, les choix de configuration et les tests restent sous contrôle humain
+Implementation, configuration choices, and testing remain under human control.
+
+---
 
 ## Project description
 
@@ -166,20 +182,26 @@ We choose to use Dockers, because the project requires service orchestration and
 
 We choose to use both; `secrets` for passwords and sensitive informations and `.env` for non-sensitive config.
 
-		<img src="Images/secret-and-env.png" alt="Sample Image" style="width:80¨¨%; height:auto;">
+<img src="Images/secret-and-env.png" alt="Sample Image" style="width:80¨¨%; height:auto;">
 
 
 ### Docker Network vs Host Network
-- **Docker bridge network**: isolated container network, explicit published ports, safer defaults.
+- **Docker bridge network**: used by default and safer defaults, mostly for local dev, isolated container network, explicit published ports (choose to redirect from which container port to real machine port)
 
-- **Host network**: container shares host network stack, less isolation, potential port conflicts.
+- **Host network**: forbiden in our case, container shares host network, less isolation, potential port conflicts (can't listen to ports in use by host machine)
 
-Docker bridge network, with controlled exposure of HTTPS only.
+We choose to use a Docker bridge network, with controlled exposure of HTTPS only.
 
+<p align="center"> <img src="Images/bridge-and-host.png" alt="Sample Image" style="width:80¨¨%; height:auto;">
+<img src="Images/chart-of-differences.png" alt="Sample Image" style="width:80¨¨%; height:auto;">
 
 
 ### Docker Volumes vs Bind Mounts
 - **Volumes**: Docker-managed storage with stable lifecycle and easier service wiring.
+
 - **Bind mounts**: direct host path mapping, useful when a host path is required by the subject.
 
-named volumes using `driver_opts` bind to `/home/<login>/data/mariadb` and `/home/<login>/data/wordpress`.
+We choose to use named volumes even tho we were asked to use an exact host path (Bind mounts werent allowed).\
+Making use having to create a config file for the docker deamon (service which executes tasks), which is set to `"home/<login>/data/docker"`, then theres just the need to reload the deamon
+
+<p align="center"> <img src="Images/docker-storages.png" alt="Sample Image" style="width:80¨¨%; height:auto;">
