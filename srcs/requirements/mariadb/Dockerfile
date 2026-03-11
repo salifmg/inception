@@ -6,7 +6,7 @@ RUN apt update -y && apt upgrade -y \
     && apt-get install mariadb-server -y \
     && rm -rf /var/lib/apt/lists/* 
 
-# Set port as exposed (is accessible via other containers) (in .yml file, useless here)
+# Set port as exposed (useless here only documentation)
 EXPOSE 3306
 
 # config folder of MariaDB

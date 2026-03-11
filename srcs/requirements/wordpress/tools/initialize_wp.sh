@@ -77,18 +77,32 @@ else
 fi
 
 
-# test if si wp-config.php isnt early existing
+# test if si wp-config.php isnt already existing
 # --allow-root to run as root user
 # for connexion to mariadb
+
+TARGET_DBHOST="${DB_HOST}:${DB_PORT}"
+
 if [ -f "$CONFIG_DIR" ]; then
-  echo "[INFO] Config exists, skipping generation."
-else
+  CURRENT_DBHOST="$(grep -m1 "define( *'DB_HOST'" "$CONFIG_DIR" | sed -E "s/.*'DB_HOST',[[:space:]]*'([^']+)'.*/\1/")"
+
+  if [ -z "$CURRENT_DBHOST" ] || [ "$CURRENT_DBHOST" != "$TARGET_DBHOST" ]; then
+    rm -f "$CONFIG_DIR"
     wp --allow-root --path="${WP_PATH}" config create \
     --dbname="${DB_NAME}" \
     --dbuser="${DB_USER}" \
     --dbpass="${DB_PASSWORD}" \
-    --dbhost="${DB_HOST}:${DB_PORT}"
-    rm -f /var/www/html/wp-config-sample.php
+    --dbhost="${TARGET_DBHOST}"
+  else
+    echo "[INFO] Config exists, skipping generation."
+  fi
+else
+  wp --allow-root --path="${WP_PATH}" config create \
+  --dbname="${DB_NAME}" \
+  --dbuser="${DB_USER}" \
+  --dbpass="${DB_PASSWORD}" \
+  --dbhost="${TARGET_DBHOST}"
+  rm -f /var/www/html/wp-config-sample.php
 fi
 
 # test if already created
