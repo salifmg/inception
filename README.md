@@ -18,12 +18,15 @@ To support this service, a database and a locally running web server are also se
 ---
 
 ## Description
-This project deploys a containerized web stack with Docker Compose:
-- `nginx` (TLS on `443`)
-- `wordpress` (PHP-FPM)
+This system administration project focuses on learning the fundamentals of **containerization** with Docker. It involves building and running a small web infrastructure from custom Dockerfiles, with Docker Compose coordinating the services:
+
+- `nginx` (HTTPS only, port `443`)
+- `wordpress` (running with PHP-FPM)
 - `mariadb`
 
-Everything is orchestrated via the `Makefile`, with persistent volumes (`wordpress_data`, `mariadb_data`) and a dedicated network (`inception`).
+The stack is managed through the `Makefile` and uses persistent volumes (`wordpress_data`, `mariadb_data`) and a dedicated network (`inception`). This makes common setup and maintenance tasks easier to repeat.
+
+The project explores how to isolate services in containers, connect them through a dedicated Docker network, and preserve data with named volumes. It also covers image building, configuration and secrets management, and the practical differences between containers and virtual machines.
 
 ---
 
